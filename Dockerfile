@@ -14,7 +14,11 @@ LABEL \
 	org.opencontainers.image.url="https://github.com/crashvb/dovecot-docker"
 
 # Install packages, download files ...
-RUN docker-apt dovecot-core dovecot-imapd python3 python3-pip
+ARG PYTHON_VENV=/usr/local/share/python
+# hadolint ignore=DL3013
+RUN docker-apt dovecot-core dovecot-imapd python3 python3-venv && \
+	python3 -m venv "${PYTHON_VENV}" && \
+	"${PYTHON_VENV}/bin/python" -m pip install --no-cache-dir --upgrade pip setuptools wheel
 
 # Configure: dovecot
 ENV DOVECOT_CONFIG=/etc/dovecot DOVECOT_VGID=5000 DOVECOT_VMAIL=/var/mail DOVECOT_VNAME=vmail DOVECOT_VUID=5000
@@ -47,10 +51,9 @@ RUN groupadd --gid=${DOVECOT_VGID} ${DOVECOT_VNAME} && \
 	mv ${DOVECOT_CONFIG} /usr/local/share/dovecot/config
 
 # Configure: python
-# hadolint ignore=DL3013
-RUN python3 -m pip install --no-cache-dir --upgrade pip && \
-	python3 -m pip install --no-cache-dir setuptools wheel && \
-	python3 -m pip install --no-cache-dir mailbox
+RUN echo "export PYTHON_VENV=\"${PYTHON_VENV}\"" > /etc/profile.d/python.sh && \
+	echo "export PATH=\"\${PATH}:\${PYTHON_VENV}/bin\"" >> /etc/profile.d/python.sh && \
+	chmod 0755 /etc/profile.d/python.sh
 
 # Configure: supervisor
 COPY supervisord.dovecot.conf /etc/supervisor/conf.d/dovecot.conf
