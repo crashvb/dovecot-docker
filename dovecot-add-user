@@ -2,7 +2,7 @@
 
 set -e -o pipefail
 
-source /usr/local/lib/entrypoint.sh
+source /usr/lib/entrypoint.sh
 
 RED_BOLD='\033[0;31;1m'
 NC='\033[0m'

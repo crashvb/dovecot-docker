@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source /usr/local/lib/entrypoint.sh
+source /usr/lib/entrypoint.sh
 
 BOLD='\033[0;1m'
 
