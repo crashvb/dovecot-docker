@@ -2,20 +2,20 @@
 
 set -e -o pipefail
 
-log "Generating virtual user ..."
+logger_info "Generating virtual user ..."
 export user_name=testuser
 export user_mailbox="${DOVECOT_VMAIL}/${user_name}"
 export user_password=testpassword
 
-log "Starting supervisord ..."
+logger_info "Starting supervisord ..."
 /usr/bin/supervisord --configuration=/etc/supervisor/supervisord.conf > /var/log/supervisor/dovecot-stdout.log &
 sleep 1
 while ! grep 'starting up for imap$' /var/log/supervisor/dovecot-stdout*.log > /dev/null ; do
-	log "Waiting for dovecot ..."
+	logger_info "Waiting for dovecot ..."
 	sleep 1
 done
 
-log "Initializing test user ..."
+logger_info "Initializing test user ..."
 dovecot-add-user "${user_name}" "${user_password}"
 
 if [[ -n "${DOVECOT_USE_MAILDIR}" ]] ; then
@@ -24,9 +24,9 @@ else
 	install --group=vmail --mode=0660 --owner=vmail /dev/null "${user_mailbox}"
 fi
 
-log "Testing IMAP ..."
+logger_info "Testing IMAP ..."
 dovecot-test-imap "${user_name}" "${user_password}" "${user_mailbox}"
 
-log "--- Test Passed ---"
+logger_info "--- Test Passed ---"
 exit 0
 

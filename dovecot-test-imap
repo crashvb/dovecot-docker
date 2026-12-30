@@ -80,7 +80,7 @@ message_payload="This is a test payload."
 message_subject="Test Subject"
 message_to="root@localhost"
 
-log "Storing test message ..."
+logger_info "Storing test message ..."
 if [[ -n "${DOVECOT_USE_MAILDIR}" ]] ; then
 	message_signature=$(send_test_message_maildir "${3}" "${message_from}" "${message_payload}" "${message_subject}" "${message_to}")
 	grep "${message_payload}" "${3}/new/"* &> /dev/null

@@ -20,9 +20,9 @@ if [[ -z "${password}" ]] ; then
 	echo -e "\nGenerated Password: ${RED_BOLD}${password}${NC}\n"
 fi
 
-log "Creating user: ${user} ..."
+logger_info "Creating user: ${user} ..."
 echo "${user}:$(doveadm pw -p "${password}" -s ssha256 -u "${user}")::::/home/${DOVECOT_VNAME}::" >> "${DOVECOT_CONFIG}/users"
 
-log "Verifying user: ${user} ..."
+logger_info "Verifying user: ${user} ..."
 doveadm	auth test "${user}" "${password}"
 
